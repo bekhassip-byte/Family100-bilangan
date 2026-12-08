@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Family Matematika - Materi Bilangan Kelas VIII</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a0933 0%, #3b0d75 40%, #0d3b66 80%, #1d1e2c 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* START SCREEN */
+  .start-card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    border: 3px solid rgba(255, 215, 0, 0.7);
+    border-radius: 24px;
+    padding: 36px 48px;
+    text-align: center;
+    max-width: 720px;
+    width: 95%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    animation: popIn 0.6s ease;
+  }
+  .start-title {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(to right, #ffd700, #ff8c00, #ff2a85);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 15px rgba(255, 215, 0, 0.25);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .start-subtitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00f5d4;
+    margin-bottom: 24px;
+    letter-spacing: 1.5px;
+  }
+  .team-inputs {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .team-input-box {
+    flex: 1;
+    min-width: 220px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid #00bbf9;
+  }
+  .team-input-box.team-b {
+    border-color: #f15bb5;
+  }
+  .team-input-box label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fee440;
+  }
+  .team-input-box input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, #00e676, #00b0ff);
+    color: #0b132b;
+    font-size: 1.45rem;
+    font-weight: 900;
+    padding: 16px 42px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 230, 118, 0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-start:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 30px rgba(0, 230, 118, 0.7);
+  }
+  .footer-credit {
+    margin-top: 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e0fbfc;
+    line-height: 1.5;
+  }
+
+  /* GAME SCREEN - ONE SCREEN FIT */
+  #game-screen {
+    justify-content: space-between;
+    padding: 10px 18px;
+    gap: 8px;
+  }
+
+  /* Top Bar: Scoreboard + Status */
+  .top-hud {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 12px;
+    width: 100%;
+    align-items: center;
+  }
+  .score-card {
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    border: 3px solid rgba(255,255,255,0.4);
+    border-radius: 14px;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .score-card.team-b {
+    background: linear-gradient(135deg, #b5179e, #f72585);
+  }
+  .score-card.active-turn {
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.85);
+    transform: scale(1.03);
+  }
+  .team-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .team-name-display {
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .team-rank {
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(0,0,0,0.3);
+    padding: 2px 8px;
+    border-radius: 10px;
+    display: inline-block;
+    width: fit-content;
+    margin-top: 2px;
+  }
+  .team-score-val {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  .center-hud {
+    background: rgba(0, 0, 0, 0.45);
+    border: 2px solid #ffd700;
+    border-radius: 14px;
+    padding: 6px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .q-counter {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #00f5d4;
+  }
+  .turn-indicator {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #ffd700;
+    margin: 2px 0;
+  }
+  .strikes-box {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+  .strike-x {
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.3);
+    font-weight: 900;
+  }
+  .strike-x.active {
+    background: #ff1744;
+    color: #fff;
+    box-shadow: 0 0 10px #ff1744;
+  }
+
+  /* Question Banner */
+  .question-banner {
+    width: 100%;
+    background: linear-gradient(90deg, #ff9e00, #ff5400, #ff0054);
+    border: 3px solid #fff;
+    border-radius: 14px;
+    padding: 10px 20px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .question-text {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .board-stats {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff3b0;
+    margin-top: 3px;
+  }
+
+  /* Family 100 Board (2 Columns) */
+  .board-container {
+    width: 100%;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    align-content: center;
+    padding: 4px 0;
+    min-height: 0;
+  }
+  .answer-slot {
+    height: 52px;
+    border-radius: 12px;
+    border: 3px solid rgba(255,255,255,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    transition: transform 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Rainbow slot colors */
+  .slot-color-0 { background: linear-gradient(135deg, #ef476f, #d90429); }
+  .slot-color-1 { background: linear-gradient(135deg, #f77f00, #fcbf49); color: #1d1e2c; }
+  .slot-color-2 { background: linear-gradient(135deg, #06d6a0, #1b9aaa); }
+  .slot-color-3 { background: linear-gradient(135deg, #118ab2, #073b4c); }
+  .slot-color-4 { background: linear-gradient(135deg, #8338ec, #3a86ff); }
+  .slot-color-5 { background: linear-gradient(135deg, #ff006e, #8338ec); }
+  .slot-color-6 { background: linear-gradient(135deg, #2ec4b6, #011627); }
+  .slot-color-7 { background: linear-gradient(135deg, #ff9f1c, #e71d36); }
+
+  .answer-slot.revealed {
+    animation: flipReveal 0.5s ease forwards;
+  }
+  .slot-num {
+    background: rgba(0,0,0,0.35);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .slot-text {
+    font-size: 1.15rem;
+    text-align: center;
+    flex: 1;
+    padding: 0 10px;
+    letter-spacing: 0.5px;
+  }
+  .slot-score {
+    background: #ffd700;
+    color: #111;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 900;
+    min-width: 48px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+  .slot-hidden-score {
+    background: rgba(0,0,0,0.25);
+    color: rgba(255,255,255,0.7);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    min-width: 48px;
+    text-align: center;
+  }
+
+  /* Bottom Control & Input Bar */
+  .controls-area {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 14px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .team-select-group {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-team {
+    padding: 10px 14px;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: #fff;
+    transition: all 0.2s;
+  }
+  .btn-team.a { background: #0077b6; }
+  .btn-team.b { background: #b5179e; }
+  .btn-team.selected {
+    box-shadow: 0 0 14px #ffd700;
+    border-color: #ffd700;
+    transform: scale(1.04);
+  }
+  #answer-input {
+    flex: 1;
+    padding: 10px 16px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 3px solid #00f5d4;
+    outline: none;
+    background: #fff;
+    color: #111;
+  }
+  .btn-check {
+    background: linear-gradient(135deg, #00e676, #00c853);
+    color: #052e16;
+    font-size: 1.1rem;
+    font-weight: 900;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 230, 118, 0.4);
+  }
+  .btn-check:hover { filter: brightness(1.08); }
+
+  .teacher-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-ctrl {
+    padding: 7px 13px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.15s;
+  }
+  .btn-ctrl:hover { transform: translateY(-2px); }
+  .btn-reveal { background: #f59e0b; color: #111; }
+  .btn-next { background: #3b82f6; }
+  .btn-reset-q { background: #8b5cf6; }
+  .btn-reset-all { background: #ef4444; }
+  .status-banner {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #ffd700;
+  }
+
+  /* Feedback Overlay (BENAR / SALAH) */
+  #feedback-overlay {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    background: rgba(0, 0, 0, 0.88);
+    border: 4px solid #fff;
+    border-radius: 24px;
+    padding: 24px 48px;
+    font-size: 2.8rem;
+    font-weight: 900;
+    text-align: center;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  #feedback-overlay.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  #feedback-overlay.correct { border-color: #00e676; color: #00e676; }
+  #feedback-overlay.wrong { border-color: #ff1744; color: #ff1744; }
+  #feedback-overlay.info { border-color: #ffd700; color: #ffd700; font-size: 1.9rem; }
+
+  /* END SCREEN */
+  .end-card {
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    border: 4px solid #ffd700;
+    border-radius: 24px;
+    padding: 36px 48px;
+    text-align: center;
+    max-width: 750px;
+    width: 95%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .winner-badge {
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: #ffd700;
+    margin: 12px 0;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .final-scores {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 20px 0;
+  }
+  .final-box {
+    background: rgba(0,0,0,0.4);
+    padding: 16px 28px;
+    border-radius: 16px;
+    border: 2px solid #00f5d4;
+    min-width: 180px;
+  }
+  .final-box h3 { font-size: 1.2rem; margin-bottom: 6px; }
+  .final-box p { font-size: 2.4rem; font-weight: 900; color: #ffd700; }
+  .motivation-text {
+    font-size: 1.15rem;
+    color: #e0fbfc;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  @keyframes flipReveal {
+    0% { transform: rotateX(90deg); opacity: 0.4; }
+    100% { transform: rotateX(0deg); opacity: 1; }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="feedback-overlay">✅ BENAR!</div>
+
+<!-- HALAMAN PEMBUKA & INPUT NAMA TIM -->
+<div id="start-screen" class="screen active">
+  <div class="start-card">
+    <div class="start-title">🎉 SUPER FAMILY MATEMATIKA 🎉</div>
+    <div class="start-subtitle">MATERI BILANGAN - KELAS VIII</div>
+
+    <div class="team-inputs">
+      <div class="team-input-box">
+        <label for="input-team-a">🔵 NAMA TIM A</label>
+        <input type="text" id="input-team-a" placeholder="Default: Tim A" maxlength="20">
+      </div>
+      <div class="team-input-box team-b">
+        <label for="input-team-b">🔴 NAMA TIM B</label>
+        <input type="text" id="input-team-b" placeholder="Default: Tim B" maxlength="20">
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startGame()">🚀 MULAI PERMAINAN</button>
+
+    <div class="footer-credit">
+      Dikembangkan oleh GURU HEBAT<br>
+      SMP HEBAT
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN PERMAINAN UTAMA (SATU LAYAR) -->
+<div id="game-screen" class="screen">
+  <!-- Papan Skor & Indikator Giliran -->
+  <div class="top-hud">
+    <div class="score-card active-turn" id="card-team-a">
+      <div class="team-info">
+        <span class="team-name-display" id="name-team-a">Tim A</span>
+        <span class="team-rank" id="rank-team-a">🏆 Peringkat 1</span>
+      </div>
+      <div class="team-score-val" id="score-team-a">0</div>
+    </div>
+
+    <div class="center-hud">
+      <div class="q-counter" id="question-counter">SOAL 1 DARI 20</div>
+      <div class="turn-indicator" id="turn-indicator">Tim yang Menjawab: Tim A</div>
+      <div class="strikes-box">
+        <span>Kesalahan:</span>
+        <span class="strike-x" id="strike-1">X</span>
+        <span class="strike-x" id="strike-2">X</span>
+        <span class="strike-x" id="strike-3">X</span>
+      </div>
+    </div>
+
+    <div class="score-card team-b" id="card-team-b">
+      <div class="team-info">
+        <span class="team-name-display" id="name-team-b">Tim B</span>
+        <span class="team-rank" id="rank-team-b">🥈 Peringkat 2</span>
+      </div>
+      <div class="team-score-val" id="score-team-b">0</div>
+    </div>
+  </div>
+
+  <!-- Pertanyaan -->
+  <div class="question-banner">
+    <div class="question-text" id="question-text">Memuat pertanyaan...</div>
+    <div class="board-stats" id="board-stats">Terbuka: 0 | Tersembunyi: 0</div>
+  </div>
+
+  <!-- Papan Jawaban Family 100 -->
+  <div class="board-container" id="answers-board"></div>
+
+  <!-- Area Input & Kontrol Guru -->
+  <div class="controls-area">
+    <div class="input-row">
+      <div class="team-select-group">
+        <button class="btn-team a selected" id="btn-select-a" onclick="selectTeam('A')">Jawaban untuk Tim A</button>
+        <button class="btn-team b" id="btn-select-b" onclick="selectTeam('B')">Jawaban untuk Tim B</button>
+      </div>
+      <input type="text" id="answer-input" placeholder="Ketik jawaban siswa di sini lalu tekan Enter..." autocomplete="off">
+      <button class="btn-check" onclick="checkAnswer()">✅ CEK JAWABAN</button>
+    </div>
+
+    <div class="teacher-toolbar">
+      <div class="toolbar-buttons">
+        <button class="btn-ctrl btn-next" onclick="nextQuestion()">⏭️ Soal Berikutnya</button>
+        <button class="btn-ctrl btn-reveal" onclick="revealAllAnswers()">👁️ Buka Semua Jawaban</button>
+        <button class="btn-ctrl btn-reset-q" onclick="resetCurrentQuestion()">🔄 Reset Soal</button>
+        <button class="btn-ctrl btn-reset-all" onclick="resetFullGame()">🏠 Reset Permainan</button>
+      </div>
+      <div class="status-banner" id="status-message">Mode Rebutan: Pilih tim penjawab lalu cek jawaban!</div>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN AKHIR -->
+<div id="end-screen" class="screen">
+  <div class="end-card">
+    <div class="start-title">🏆 PERMAINAN SELESAI 🏆</div>
+    <div class="winner-badge" id="winner-text">PEMENANG: TIM A</div>
+
+    <div class="final-scores">
+      <div class="final-box">
+        <h3 id="final-name-a">Tim A</h3>
+        <p id="final-score-a">0</p>
+      </div>
+      <div class="final-box">
+        <h3 id="final-name-b">Tim B</h3>
+        <p id="final-score-b">0</p>
+      </div>
+    </div>
+
+    <div class="motivation-text" id="motivation-text">
+      Luar biasa! Kalian telah menguasai konsep Bilangan Kelas VIII dengan sangat baik!
+    </div>
+
+    <button class="btn-start" onclick="resetFullGame()">🔁 MAIN LAGI</button>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// BANK SOAL SUPER FAMILY - MATEMATIKA KELAS VIII (MATERI BILANGAN)
+// Guru dapat dengan mudah menambah, mengubah, atau menghapus soal di bawah ini.
+// Ketentuan: Setiap soal memiliki 5-8 jawaban dengan total skor = 100 poin.
+// ============================================================================
+const BANK_SOAL = [
+  {
+    pertanyaan: "Sebutkan jenis-jenis pola bilangan yang dipelajari di kelas VIII!",
+    jawaban: [
+      { teks: "Pola Bilangan Genap", skor: 25, keywords: ["genap"] },
+      { teks: "Pola Bilangan Ganjil", skor: 22, keywords: ["ganjil"] },
+      { teks: "Pola Bilangan Persegi", skor: 18, keywords: ["persegi", "kuadrat"] },
+      { teks: "Pola Bilangan Segitiga", skor: 15, keywords: ["segitiga"] },
+      { teks: "Pola Bilangan Fibonacci", skor: 12, keywords: ["fibonacci"] },
+      { teks: "Pola Segitiga Pascal", skor: 8, keywords: ["pascal"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan suku berikutnya dari barisan Fibonacci: 1, 1, 2, 3, 5, 8, ... (sebutkan salah satu dari 5 suku selanjutnya)!",
+    jawaban: [
+      { teks: "13", skor: 35, keywords: ["13", "tiga belas"] },
+      { teks: "21", skor: 25, keywords: ["21", "dua puluh satu"] },
+      { teks: "34", skor: 18, keywords: ["34", "tiga puluh empat"] },
+      { teks: "55", skor: 12, keywords: ["55", "lima puluh lima"] },
+      { teks: "89", skor: 10, keywords: ["89", "delapan puluh sembilan"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan sifat-sifat operasi bilangan berpangkat (eksponen)!",
+    jawaban: [
+      { teks: "Perkalian pangkat dijumlahkan (a^m × a^n)", skor: 28, keywords: ["perkalian", "jumlah", "ditambah", "kali"] },
+      { teks: "Pembagian pangkat dikurangkan (a^m ÷ a^n)", skor: 25, keywords: ["pembagian", "kurang", "dikurang", "bagi"] },
+      { teks: "Pangkat dipangkatkan dikali ((a^m)^n)", skor: 20, keywords: ["dipangkatkan", "pangkat dipangkat"] },
+      { teks: "Pangkat nol hasilnya 1 (a^0 = 1)", skor: 15, keywords: ["nol", "pangkat 0", "hasilnya 1"] },
+      { teks: "Pangkat negatif menjadi pecahan (1/a^n)", skor: 12, keywords: ["negatif", "pecahan", "seper"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan hasil perpangkatan bilangan 2 mulai dari 2^1 sampai 2^6!",
+    jawaban: [
+      { teks: "2 (2 pangkat 1)", skor: 25, keywords: ["2", "dua"] },
+      { teks: "4 (2 pangkat 2)", skor: 22, keywords: ["4", "empat"] },
+      { teks: "8 (2 pangkat 3)", skor: 18, keywords: ["8", "delapan"] },
+      { teks: "16 (2 pangkat 4)", skor: 15, keywords: ["16", "enam belas"] },
+      { teks: "32 (2 pangkat 5)", skor: 12, keywords: ["32", "tiga puluh dua"] },
+      { teks: "64 (2 pangkat 6)", skor: 8, keywords: ["64", "enam puluh empat"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan bilangan kuadrat sempurna antara 1 sampai 50!",
+    jawaban: [
+      { teks: "4", skor: 24, keywords: ["4", "empat"] },
+      { teks: "9", skor: 20, keywords: ["9", "sembilan"] },
+      { teks: "16", skor: 18, keywords: ["16", "enam belas"] },
+      { teks: "25", skor: 15, keywords: ["25", "dua puluh lima"] },
+      { teks: "36", skor: 13, keywords: ["36", "tiga puluh enam"] },
+      { teks: "49", skor: 10, keywords: ["49", "empat puluh sembilan"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan bentuk akar yang masih bisa disederhanakan di bawah angka 50!",
+    jawaban: [
+      { teks: "√8 (= 2√2)", skor: 26, keywords: ["8", "akar 8", "2 akar 2"] },
+      { teks: "√12 (= 2√3)", skor: 22, keywords: ["12", "akar 12", "2 akar 3"] },
+      { teks: "√18 (= 3√2)", skor: 18, keywords: ["18", "akar 18", "3 akar 2"] },
+      { teks: "√20 (= 2√5)", skor: 14, keywords: ["20", "akar 20", "2 akar 5"] },
+      { teks: "√27 (= 3√3)", skor: 11, keywords: ["27", "akar 27", "3 akar 3"] },
+      { teks: "√32 (= 4√2)", skor: 9, keywords: ["32", "akar 32", "4 akar 2"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan jenis-jenis bilangan dalam sistem bilangan real!",
+    jawaban: [
+      { teks: "Bilangan Bulat", skor: 26, keywords: ["bulat"] },
+      { teks: "Bilangan Asli", skor: 22, keywords: ["asli"] },
+      { teks: "Bilangan Cacah", skor: 18, keywords: ["cacah"] },
+      { teks: "Bilangan Pecahan / Rasional", skor: 15, keywords: ["pecahan", "rasional"] },
+      { teks: "Bilangan Prima", skor: 11, keywords: ["prima"] },
+      { teks: "Bilangan Irasional", skor: 8, keywords: ["irasional"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan bilangan prima yang kurang dari 15!",
+    jawaban: [
+      { teks: "2", skor: 25, keywords: ["2", "dua"] },
+      { teks: "3", skor: 22, keywords: ["3", "tiga"] },
+      { teks: "5", skor: 18, keywords: ["5", "lima"] },
+      { teks: "7", skor: 15, keywords: ["7", "tujuh"] },
+      { teks: "11", skor: 11, keywords: ["11", "sebelas"] },
+      { teks: "13", skor: 9, keywords: ["13", "tiga belas"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan pecahan yang senilai dengan 1/2 (setengah)!",
+    jawaban: [
+      { teks: "2/4", skor: 30, keywords: ["2/4", "dua per empat"] },
+      { teks: "3/6", skor: 22, keywords: ["3/6", "tiga per enam"] },
+      { teks: "4/8", skor: 18, keywords: ["4/8", "empat per delapan"] },
+      { teks: "5/10", skor: 16, keywords: ["5/10", "lima per sepuluh"] },
+      { teks: "50/100 (50%)", skor: 14, keywords: ["50/100", "50%", "0,5", "0.5"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan contoh bilangan irasional yang sering muncul di matematika!",
+    jawaban: [
+      { teks: "√2 (Akar 2)", skor: 30, keywords: ["akar 2", "2"] },
+      { teks: "π (Phi)", skor: 26, keywords: ["phi", "pi", "3,14"] },
+      { teks: "√3 (Akar 3)", skor: 20, keywords: ["akar 3", "3"] },
+      { teks: "√5 (Akar 5)", skor: 14, keywords: ["akar 5", "5"] },
+      { teks: "Bilangan Euler (e)", skor: 10, keywords: ["euler", "e"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan syarat atau ciri penulisan Notasi Ilmiah (Bentuk Baku) a × 10^n!",
+    jawaban: [
+      { teks: "Faktor pengali a antara 1 sampai kurang dari 10 (1 ≤ a < 10)", skor: 35, keywords: ["1 sampai 10", "kurang dari 10", "antara 1", "satuan"] },
+      { teks: "Menggunakan basis bilangan 10", skor: 25, keywords: ["basis 10", "sepuluh", "10"] },
+      { teks: "Pangkat n adalah bilangan bulat", skor: 18, keywords: ["bulat", "pangkat"] },
+      { teks: "Bilangan besar menggunakan pangkat positif", skor: 12, keywords: ["positif", "besar"] },
+      { teks: "Bilangan sangat kecil (desimal) menggunakan pangkat negatif", skor: 10, keywords: ["negatif", "kecil", "desimal"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan faktor-faktor dari bilangan 24!",
+    jawaban: [
+      { teks: "1 dan 24", skor: 22, keywords: ["1", "24"] },
+      { teks: "2 dan 12", skor: 22, keywords: ["2", "12"] },
+      { teks: "3 dan 8", skor: 20, keywords: ["3", "8"] },
+      { teks: "4 dan 6", skor: 20, keywords: ["4", "6"] },
+      { teks: "Faktor prima: 2 dan 3", skor: 16, keywords: ["prima"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan kelipatan persekutuan dari 4 dan 6 yang kurang dari 80!",
+    jawaban: [
+      { teks: "12", skor: 30, keywords: ["12", "dua belas"] },
+      { teks: "24", skor: 24, keywords: ["24", "dua puluh empat"] },
+      { teks: "36", skor: 18, keywords: ["36", "tiga puluh enam"] },
+      { teks: "48", skor: 12, keywords: ["48", "empat puluh delapan"] },
+      { teks: "60", skor: 9, keywords: ["60", "enam puluh"] },
+      { teks: "72", skor: 7, keywords: ["72", "tujuh puluh dua"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan pasangan dua bilangan berbeda yang memiliki FPB = 6!",
+    jawaban: [
+      { teks: "6 dan 12", skor: 30, keywords: ["6 dan 12", "12"] },
+      { teks: "12 dan 18", skor: 25, keywords: ["12 dan 18", "18"] },
+      { teks: "6 dan 18", skor: 20, keywords: ["6 dan 18"] },
+      { teks: "18 dan 24", skor: 15, keywords: ["18 dan 24", "24"] },
+      { teks: "24 dan 30", skor: 10, keywords: ["24 dan 30", "30"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan istilah penting pada Barisan Aritmetika dan Geometri!",
+    jawaban: [
+      { teks: "Suku pertama (a atau U1)", skor: 28, keywords: ["suku pertama", "a", "u1"] },
+      { teks: "Beda (b) pada aritmetika", skor: 25, keywords: ["beda", "b", "selisih"] },
+      { teks: "Rasio (r) pada geometri", skor: 22, keywords: ["rasio", "r", "pembanding"] },
+      { teks: "Suku ke-n (Un)", skor: 15, keywords: ["suku ke-n", "un"] },
+      { teks: "Jumlah n suku pertama (Sn)", skor: 10, keywords: ["jumlah", "sn", "deret"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan penggunaan bilangan bulat negatif dalam kehidupan sehari-hari!",
+    jawaban: [
+      { teks: "Suhu di bawah nol derajat (kutub/kulkas)", skor: 30, keywords: ["suhu", "dingin", "derajat", "kulkas"] },
+      { teks: "Kedalaman di bawah permukaan laut", skor: 25, keywords: ["laut", "kedalaman", "menyelam"] },
+      { teks: "Kerugian atau hutang dalam keuangan", skor: 20, keywords: ["rugi", "kerugian", "hutang", "utang"] },
+      { teks: "Lantai basement gedung bertingkat", skor: 15, keywords: ["basement", "lantai", "lift"] },
+      { teks: "Skor penalti atau pengurangan poin game", skor: 10, keywords: ["skor", "poin", "penalti", "kalah"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan bentuk persen yang paling sering ditemui saat belanja atau ujian!",
+    jawaban: [
+      { teks: "50% (Setengah)", skor: 28, keywords: ["50", "50%"] },
+      { teks: "100% (Penuh)", skor: 24, keywords: ["100", "100%"] },
+      { teks: "25% (Seperempat)", skor: 18, keywords: ["25", "25%"] },
+      { teks: "10% (Sepersepuluh)", skor: 15, keywords: ["10", "10%"] },
+      { teks: "75% (Tiga perempat)", skor: 9, keywords: ["75", "75%"] },
+      { teks: "20% (Seperlima)", skor: 6, keywords: ["20", "20%"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan sifat-sifat operasi hitung pada bilangan bulat!",
+    jawaban: [
+      { teks: "Komutatif (Pertukaran)", skor: 32, keywords: ["komutatif", "pertukaran", "tukar"] },
+      { teks: "Asosiatif (Pengelompokan)", skor: 28, keywords: ["asosiatif", "pengelompokan", "kelompok"] },
+      { teks: "Distributif (Penyebaran)", skor: 22, keywords: ["distributif", "penyebaran", "sebar"] },
+      { teks: "Identitas (0 untuk tambah, 1 untuk kali)", skor: 10, keywords: ["identitas"] },
+      { teks: "Tertutup", skor: 8, keywords: ["tertutup"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan urutan prioritas pengerjaan operasi hitung campuran (KABATAKU)!",
+    jawaban: [
+      { teks: "Tanda Kurung dikerjakan paling dulu", skor: 32, keywords: ["kurung", "tanda kurung"] },
+      { teks: "Pangkat dan Akar", skor: 23, keywords: ["pangkat", "akar", "eksponen"] },
+      { teks: "Perkalian", skor: 18, keywords: ["kali", "perkalian"] },
+      { teks: "Pembagian", skor: 15, keywords: ["bagi", "pembagian"] },
+      { teks: "Penjumlahan dan Pengurangan (dari kiri)", skor: 12, keywords: ["tambah", "kurang", "penjumlahan", "pengurangan"] }
+    ]
+  },
+  {
+    pertanyaan: "Sebutkan contoh penerapan KPK dalam soal cerita sehari-hari!",
+    jawaban: [
+      { teks: "Jadwal lampu lalu lintas menyala bersamaan", skor: 28, keywords: ["lampu", "lalu lintas"] },
+      { teks: "Jadwal latihan olahraga/les bersama", skor: 24, keywords: ["latihan", "les", "renang", "jadwal"] },
+      { teks: "Jadwal keberangkatan bus/kereta bersamaan", skor: 20, keywords: ["bus", "kereta", "berangkat"] },
+      { teks: "Jadwal ronda atau piket bersama", skor: 16, keywords: ["ronda", "piket", "jaga"] },
+      { teks: "Alarm berbunyi bersamaan", skor: 12, keywords: ["alarm", "jam", "bunyi"] }
+    ]
+  }
+];
+
+// ============================================================================
+// STATE PERMAINAN
+// ============================================================================
+let teamAName = "Tim A";
+let teamBName = "Tim B";
+let scoreA = 0;
+let scoreB = 0;
+let activeTeam = "A"; // 'A' atau 'B'
+let currentQuestionIndex = 0;
+let revealedStates = [];
+let wrongCount = 0;
+
+// ============================================================================
+// WEB AUDIO API (EFEK SUARA TANPA FILE EKSTERNAL)
+// ============================================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playSound(type) {
+  initAudio();
+  const now = audioCtx.currentTime;
+
+  if (type === 'correct') {
+    // Ting-tong ceria
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.08);
+      gain.gain.setValueAtTime(0.25, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.35);
+    });
+  } else if (type === 'wrong') {
+    // Buzzer salah
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.linearRampToValueAtTime(95, now + 0.45);
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.45);
+  } else if (type === 'score') {
+    // Skor bertambah
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.setValueAtTime(1174.66, now + 0.1);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
+  } else if (type === 'applause') {
+    // Simulasi tepuk tangan menggunakan white noise burst
+    for (let i = 0; i < 14; i++) {
+      const bufferSize = audioCtx.sampleRate * 0.12;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < bufferSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.3));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100;
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.22;
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now + i * 0.09);
+    }
+  } else if (type === 'finish') {
+    // Fanfare selesai
+    const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      gain.gain.setValueAtTime(0.18, now + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.14);
+      osc.stop(now + i * 0.14 + 0.4);
+    });
+  }
+}
+
+// ============================================================================
+// CONFETTI ANIMATION
+// ============================================================================
+const confettiCanvas = document.getElementById('confetti-canvas');
+const ctx = confettiCanvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function launchConfetti(amount = 80) {
+  const colors = ['#ffd700', '#ff2a85', '#00f5d4', '#00e676', '#ff9e00', '#3a86ff'];
+  for (let i = 0; i < amount; i++) {
+    particles.push({
+      x: Math.random() * confettiCanvas.width,
+      y: Math.random() * confettiCanvas.height * 0.5 - 50,
+      w: Math.random() * 10 + 6,
+      h: Math.random() * 6 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 6,
+      vy: Math.random() * 4 + 2,
+      rot: Math.random() * 360,
+      vRot: (Math.random() - 0.5) * 10
+    });
+  }
+}
+
+function updateConfetti() {
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  particles.forEach((p, idx) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vRot;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rot * Math.PI) / 180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+    if (p.y > confettiCanvas.height) particles.splice(idx, 1);
+  });
+  requestAnimationFrame(updateConfetti);
+}
+updateConfetti();
+
+// ============================================================================
+// LOGIKA PERMAINAN
+// ============================================================================
+function showFeedback(text, type = 'correct', duration = 1200) {
+  const el = document.getElementById('feedback-overlay');
+  el.textContent = text;
+  el.className = 'show ' + type;
+  setTimeout(() => {
+    el.className = '';
+  }, duration);
+}
+
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function startGame() {
+  initAudio();
+  const inA = document.getElementById('input-team-a').value.trim();
+  const inB = document.getElementById('input-team-b').value.trim();
+  teamAName = inA !== "" ? inA : "Tim A";
+  teamBName = inB !== "" ? inB : "Tim B";
+
+  scoreA = 0;
+  scoreB = 0;
+  currentQuestionIndex = 0;
+  activeTeam = "A";
+
+  document.getElementById('name-team-a').textContent = teamAName;
+  document.getElementById('name-team-b').textContent = teamBName;
+  document.getElementById('btn-select-a').textContent = `Jawaban untuk ${teamAName}`;
+  document.getElementById('btn-select-b').textContent = `Jawaban untuk ${teamBName}`;
+
+  switchScreen('game-screen');
+  updateScoreboard();
+  selectTeam('A');
+  loadQuestion(0);
+}
+
+function selectTeam(team) {
+  activeTeam = team;
+  const currentName = team === 'A' ? teamAName : teamBName;
+  document.getElementById('turn-indicator').textContent = `Tim yang Menjawab: ${currentName}`;
+
+  document.getElementById('card-team-a').classList.toggle('active-turn', team === 'A');
+  document.getElementById('card-team-b').classList.toggle('active-turn', team === 'B');
+  document.getElementById('btn-select-a').classList.toggle('selected', team === 'A');
+  document.getElementById('btn-select-b').classList.toggle('selected', team === 'B');
+
+  document.getElementById('answer-input').focus();
+}
+
+function updateScoreboard() {
+  document.getElementById('score-team-a').textContent = scoreA;
+  document.getElementById('score-team-b').textContent = scoreB;
+
+  const rankA = document.getElementById('rank-team-a');
+  const rankB = document.getElementById('rank-team-b');
+
+  if (scoreA > scoreB) {
+    rankA.textContent = "🏆 Peringkat 1";
+    rankB.textContent = "🥈 Peringkat 2";
+  } else if (scoreB > scoreA) {
+    rankB.textContent = "🏆 Peringkat 1";
+    rankA.textContent = "🥈 Peringkat 2";
+  } else {
+    rankA.textContent = "🤝 Skor Seri";
+    rankB.textContent = "🤝 Skor Seri";
+  }
+}
+
+function updateStrikesUI() {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`strike-${i}`);
+    el.classList.toggle('active', i <= wrongCount);
+  }
+}
+
+function loadQuestion(index) {
+  if (index >= BANK_SOAL.length) {
+    endGame();
+    return;
+  }
+  currentQuestionIndex = index;
+  const q = BANK_SOAL[index];
+  revealedStates = new Array(q.jawaban.length).fill(false);
+  wrongCount = 0;
+  updateStrikesUI();
+
+  document.getElementById('question-counter').textContent = `SOAL ${index + 1} DARI ${BANK_SOAL.length}`;
+  document.getElementById('question-text').textContent = q.pertanyaan;
+  document.getElementById('status-message').textContent = "Mode Rebutan: Pilih tim penjawab lalu cek jawaban!";
+
+  renderBoard();
+  const input = document.getElementById('answer-input');
+  input.value = "";
+  input.focus();
+}
+
+function renderBoard() {
+  const q = BANK_SOAL[currentQuestionIndex];
+  const board = document.getElementById('answers-board');
+  board.innerHTML = "";
+
+  let foundCount = 0;
+
+  q.jawaban.forEach((item, idx) => {
+    const isRevealed = revealedStates[idx];
+    if (isRevealed) foundCount++;
+
+    const slot = document.createElement('div');
+    slot.className = `answer-slot slot-color-${idx % 8} ${isRevealed ? 'revealed' : ''}`;
+
+    if (isRevealed) {
+      slot.innerHTML = `
+        <span class="slot-num">${idx + 1}</span>
+        <span class="slot-text">${item.teks}</span>
+        <span class="slot-score">${item.skor}</span>
+      `;
+    } else {
+      slot.innerHTML = `
+        <span class="slot-num">${idx + 1}</span>
+        <span class="slot-text">?????</span>
+        <span class="slot-hidden-score">??</span>
+      `;
+    }
+    board.appendChild(slot);
+  });
+
+  const hiddenCount = q.jawaban.length - foundCount;
+  document.getElementById('board-stats').textContent =
+    `Jawaban Ditemukan: ${foundCount} | Masih Tersembunyi: ${hiddenCount}`;
+}
+
+function normalizeText(str) {
+  return str.toLowerCase().replace(/[^a-z0-9√%/^]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function checkAnswer() {
+  const inputEl = document.getElementById('answer-input');
+  const rawInput = inputEl.value.trim();
+  inputEl.value = "";
+  inputEl.focus();
+
+  if (!rawInput) return;
+
+  const userClean = normalizeText(rawInput);
+  const q = BANK_SOAL[currentQuestionIndex];
+  let matchedIndex = -1;
+
+  for (let i = 0; i < q.jawaban.length; i++) {
+    if (revealedStates[i]) continue;
+    const ansObj = q.jawaban[i];
+    const mainClean = normalizeText(ansObj.teks);
+
+    if (mainClean.includes(userClean) && userClean.length >= 2) {
+      matchedIndex = i;
+      break;
+    }
+
+    for (const kw of ansObj.keywords) {
+      const kwClean = normalizeText(kw);
+      if (userClean === kwClean || (kwClean.length >= 3 && userClean.includes(kwClean)) || (userClean.length >= 3 && kwClean.includes(userClean))) {
+        matchedIndex = i;
+        break;
+      }
+    }
+    if (matchedIndex !== -1) break;
+  }
+
+  if (matchedIndex !== -1) {
+    // JAWABAN BENAR
+    revealedStates[matchedIndex] = true;
+    const pts = q.jawaban[matchedIndex].skor;
+
+    if (activeTeam === 'A') {
+      scoreA += pts;
+    } else {
+      scoreB += pts;
+    }
+
+    playSound('correct');
+    setTimeout(() => playSound('score'), 250);
+    showFeedback(`✅ BENAR! (+${pts})`, 'correct', 1200);
+    launchConfetti(60);
+    updateScoreboard();
+    renderBoard();
+
+    // Cek apakah semua jawaban terbuka
+    if (revealedStates.every(Boolean)) {
+      setTimeout(() => {
+        playSound('applause');
+        launchConfetti(120);
+        document.getElementById('status-message').textContent = "🎉 Semua jawaban pada soal ini sudah ditemukan!";
+        showFeedback("🎉 SEMUA JAWABAN DITEMUKAN!", 'info', 1800);
+      }, 700);
+    }
+  } else {
+    // JAWABAN SALAH
+    wrongCount++;
+    updateStrikesUI();
+    playSound('wrong');
+
+    if (wrongCount >= 3) {
+      showFeedback("❌ SALAH (3X)!", 'wrong', 1200);
+      document.getElementById('status-message').textContent =
+        "⚠️ Kesempatan berpindah ke tim lawan! Silakan guru pilih tim berikutnya.";
+    } else {
+      showFeedback("❌ SALAH!", 'wrong', 1000);
+    }
+  }
+}
+
+document.getElementById('answer-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    checkAnswer();
+  }
+});
+
+function revealAllAnswers() {
+  const q = BANK_SOAL[currentQuestionIndex];
+  revealedStates = new Array(q.jawaban.length).fill(true);
+  renderBoard();
+  playSound('applause');
+  document.getElementById('status-message').textContent = "👁️ Semua jawaban telah dibuka oleh Guru.";
+  document.getElementById('answer-input').focus();
+}
+
+function resetCurrentQuestion() {
+  loadQuestion(currentQuestionIndex);
+}
+
+function nextQuestion() {
+  loadQuestion(currentQuestionIndex + 1);
+}
+
+function resetFullGame() {
+  switchScreen('start-screen');
+}
+
+function endGame() {
+  switchScreen('end-screen');
+  playSound('finish');
+  launchConfetti(160);
+
+  document.getElementById('final-name-a').textContent = teamAName;
+  document.getElementById('final-score-a').textContent = scoreA;
+  document.getElementById('final-name-b').textContent = teamBName;
+  document.getElementById('final-score-b').textContent = scoreB;
+
+  const winnerEl = document.getElementById('winner-text');
+  const motEl = document.getElementById('motivation-text');
+
+  if (scoreA > scoreB) {
+    winnerEl.textContent = `🏆 PEMENANG: ${teamAName.toUpperCase()} 🏆`;
+    motEl.textContent = `Selamat kepada ${teamAName}! Terus asah kemampuan berhitung dan penalaran materi Bilangan kalian!`;
+  } else if (scoreB > scoreA) {
+    winnerEl.textContent = `🏆 PEMENANG: ${teamBName.toUpperCase()} 🏆`;
+    motEl.textContent = `Selamat kepada ${teamBName}! Terus asah kemampuan berhitung dan penalaran materi Bilangan kalian!`;
+  } else {
+    winnerEl.textContent = "🤝 SKOR SERI! KEDUA TIM SAMA-SAMA HEBAT! 🤝";
+    motEl.textContent = `Luar biasa ${teamAName} dan ${teamBName}! Kerja sama dan pemahaman materi Bilangan kalian sangat membanggakan!`;
+  }
+}
+</script>
+</body>
+</html>
